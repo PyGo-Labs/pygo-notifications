@@ -1,0 +1,65 @@
+# Import notifications module
+from notifications import init_notifications, ProviderType, send_email, Message, Priority
+
+# Initialize notification manager
+notifier = init_notifications()
+
+# Register providers
+notifier.register(EmailProvider(
+    smtp_host="smtp.gmail.com",
+    smtp_port=587,
+    username="your-app@gmail.com",
+    password=os.environ["SMTP_PASSWORD"],
+    from_addr="no-reply@yourapp.com",
+))
+
+# Enable queue for async processing
+from notifications import NotificationQueue
+queue = NotificationQueue()
+notifier.set_queue(queue)
+
+model Contact:
+  id: UUID
+  name: String
+  email: Email
+  message: String
+  created: DateTime
+
+  def after_save(self):
+    """Send notification asynchronously."""
+    asyncio.create_task(
+      send_email(
+        to=[self.email],
+        subject="Thank you for your message!",
+        body=f"Hi {self.name}, we received your message and will respond soon.",
+        priority=Priority.NORMAL,
+      )
+    )
+
+# Handler for contact form
+handler contact:
+  contact(name: String, email: Email, message: String) -> String:
+    # Save contact
+    contact = Contact(name=name, email=email, message=message)
+    contact.save()
+
+    # Notification is sent automatically via after_save hook
+    return """
+    <div class="alert alert-success">
+      ✅ Message sent! Check your email for confirmation.
+    </div>
+    """
+
+# Admin notification (higher priority)
+handler admin_alert:
+  admin_alert(user_id: UUID, action: String) -> None:
+    asyncio.create_task(
+      send_email(
+        to=["admin@yourapp.com"],
+        subject=f"Alert: {action} by user {user_id}",
+        body=f"User {user_id} performed action: {action}",
+        priority=Priority.HIGH,
+      )
+    )
+
+route POST /contact -> contact

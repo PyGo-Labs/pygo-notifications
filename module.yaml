@@ -1,0 +1,20 @@
+name: pygo-notifications
+version: "0.1.0"
+description: Unified notifications (email, SMS, push) with queue integration for PyGo Framework
+category: official-free
+official: true
+license: MIT
+features:
+  - unified-send-interface
+  - email-providers
+  - sms-providers
+  - push-providers
+  - queue-integration
+  - template-engine
+  - retry-logic
+  - dead-letter-queue
+dependencies:
+  pygo-framework: ">=1.2.0"
+repository:
+  type: git
+  url: https://github.com/PyGo-Labs/pygo-notifications

@@ -1,0 +1,24 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "pygo-notifications"
+version = "0.1.0"
+description = "Unified notifications (email, SMS, push) with queue integration for PyGo Framework"
+authors = [{ name = "PyGo Labs", email = "dev@pygo.dev" }]
+license = { text = "MIT" }
+requires-python = ">=3.12"
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0", "ruff>=0.5"]
+email = ["aiosmtplib>=1.0"]
+sms = ["aiohttp>=3.9"]
+
+[project.urls]
+Repository = "https://github.com/PyGo-Labs/pygo-notifications"
+Documentation = "https://pygo.dev/notifications"
+
+[tool.pygo]
+name = "pygo-notifications"
+version = "0.1.0"
